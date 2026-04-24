@@ -5,7 +5,8 @@
       "WebFetch(domain:unsplash.com)",
       "mcp__Claude_in_Chrome__tabs_context_mcp",
       "WebFetch(domain:commons.wikimedia.org)",
-      "WebFetch(domain:www.pexels.com)"
+      "WebFetch(domain:www.pexels.com)",
+      "mcp__Claude_Preview__preview_start"
     ]
   }
 }

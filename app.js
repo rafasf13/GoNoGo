@@ -292,8 +292,7 @@ document.addEventListener('keydown', e => {
 
 // Tap / click anywhere on page during test
 document.addEventListener('pointerdown', e => {
-  // Ignore clicks on settings/results buttons
-  if (e.target.closest('button')) return;
-  e.preventDefault();
+  if (e.target.closest('button, select, input, label, a')) return;
+  if (state.phase === 'stimulus') e.preventDefault();
   registerResponse();
 });
