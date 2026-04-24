@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go / No-Go Test</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── SCREEN 1: SETTINGS ── -->
+  <div id="screen-settings" class="screen active">
+    <h1 class="title">🎯 Go / No-Go Test</h1>
+
+    <div class="card settings-grid">
+      <div class="field">
+        <label>Total Trials</label>
+        <select id="cfg-trials">
+          <option>10</option>
+          <option selected>20</option>
+          <option>30</option>
+          <option>40</option>
+          <option>50</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Go Signal Ratio (%)</label>
+        <select id="cfg-ratio">
+          <option>50%</option>
+          <option>60%</option>
+          <option selected>70%</option>
+          <option>80%</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Stimulus Duration (ms)</label>
+        <select id="cfg-duration">
+          <option>500ms</option>
+          <option>600ms</option>
+          <option selected>800ms</option>
+          <option>1000ms</option>
+          <option>1200ms</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Min Interval (ms)</label>
+        <select id="cfg-min">
+          <option>800ms</option>
+          <option>1000ms</option>
+          <option selected>1200ms</option>
+          <option>1500ms</option>
+          <option>2000ms</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Max Interval (ms)</label>
+        <select id="cfg-max">
+          <option>800ms</option>
+          <option>1000ms</option>
+          <option selected>1200ms</option>
+          <option>1500ms</option>
+          <option>2000ms</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card instructions">
+      <h2>⚡ Quick Start</h2>
+      <ul>
+        <li>Set your preferences above, then click <strong>START TEST</strong> to begin</li>
+        <li><strong>Min/Max Interval</strong> controls the waiting time range between stimuli (set both equal for consistent timing)</li>
+        <li class="go-item">Go Signal — <span class="circle-icon">●</span> or 😊 : Click/tap or press <kbd>Space</kbd> / <kbd>Enter</kbd> immediately</li>
+        <li class="nogo-item">No-Go Signal — <span class="x-icon">✕</span> or 😞 : Do <strong>NOT</strong> respond — withhold your action</li>
+        <li>Responses after the stimulus disappears are counted as invalid</li>
+      </ul>
+    </div>
+
+    <button id="btn-start" class="btn-primary">START TEST</button>
+  </div>
+
+  <!-- ── SCREEN 2: PRELOAD ── -->
+  <div id="screen-preload" class="screen">
+    <div class="preload-box">
+      <div class="spinner"></div>
+      <p id="preload-label">Loading images…</p>
+      <div class="progress-bar-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCREEN 3: TEST ── -->
+  <div id="screen-test" class="screen">
+    <div class="trial-counter">
+      <span id="trial-current">1</span> / <span id="trial-total">20</span>
+    </div>
+    <div id="stage" class="stage">
+      <!-- stimulus injected here by JS -->
+    </div>
+  </div>
+
+  <!-- ── SCREEN 4: RESULTS ── -->
+  <div id="screen-results" class="screen">
+    <h1 class="title">Results</h1>
+
+    <div class="results-grid">
+
+      <!-- Shape phase -->
+      <div class="result-card">
+        <div class="result-phase-icons"><span class="circle-icon lg">●</span> <span class="x-icon lg">✕</span></div>
+        <div class="result-row">
+          <span class="result-label">✅ Hits</span>
+          <span id="r-shape-hits-frac" class="result-count">—</span>
+          <span id="r-shape-hits-pct"  class="result-pct">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">❌ Commission</span>
+          <span id="r-shape-comm-frac" class="result-count">—</span>
+          <span id="r-shape-comm-pct"  class="result-pct red">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">⚡ Avg RT</span>
+          <span id="r-shape-rt" class="result-rt">—</span>
+        </div>
+      </div>
+
+      <!-- Face phase -->
+      <div class="result-card">
+        <div class="result-phase-icons"><span class="emoji-lg">😊</span> <span class="emoji-lg">😞</span></div>
+        <div class="result-row">
+          <span class="result-label">✅ Hits</span>
+          <span id="r-face-hits-frac" class="result-count">—</span>
+          <span id="r-face-hits-pct"  class="result-pct">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">❌ Commission</span>
+          <span id="r-face-comm-frac" class="result-count">—</span>
+          <span id="r-face-comm-pct"  class="result-pct red">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">⚡ Avg RT</span>
+          <span id="r-face-rt" class="result-rt">—</span>
+        </div>
+      </div>
+
+      <!-- Total -->
+      <div class="result-card total-card">
+        <div class="result-phase-icons">🏁</div>
+        <div class="result-row">
+          <span class="result-label">✅ Hits</span>
+          <span id="r-total-hits-frac" class="result-count">—</span>
+          <span id="r-total-hits-pct"  class="result-pct">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">❌ Commission</span>
+          <span id="r-total-comm-frac" class="result-count">—</span>
+          <span id="r-total-comm-pct"  class="result-pct red">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">⚡ Avg RT</span>
+          <span id="r-total-rt" class="result-rt">—</span>
+        </div>
+      </div>
+
+    </div>
+
+    <button id="btn-restart" class="btn-primary">TRY AGAIN</button>
+  </div>
+
+  <script src="photos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
